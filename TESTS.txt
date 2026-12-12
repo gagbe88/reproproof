@@ -1,0 +1,13 @@
+=== RUN   TestFullLifecycle
+--- PASS: TestFullLifecycle (0.01s)
+--- GAS:  13335615
+=== RUN   TestDuplicateLinkedToFirst
+--- PASS: TestDuplicateLinkedToFirst (0.00s)
+--- GAS:  8477642
+=== RUN   TestGuards
+--- PASS: TestGuards (0.02s)
+--- GAS:  8016781
+=== RUN   TestRenderEscapesAndBounds
+--- PASS: TestRenderEscapesAndBounds (0.00s)
+--- GAS:  9238051
+ok      . 	3.79s
