@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReproProof — prove the bug was yours, without publishing it</title>
+<meta name="description" content="Sealed bug reports on Gno.land. Commit a hash, get reproduced, triaged, then reveal. One changed word fails.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#eef1ff;line-height:1.55}
+a{color:#8fd3ff}.wrap{max-width:1120px;margin:auto;padding:28px 18px 64px}
+.hero{padding:44px 0 24px}.badge{display:inline-block;border:1px solid #35507a;border-radius:999px;padding:5px 12px;color:#bcd7ff;font-size:13px}
+h1{font-size:clamp(38px,7vw,72px);line-height:.98;margin:18px 0}h1 span{color:#7ee2a8}.sub{font-size:20px;color:#c6cee8;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:24px 0}
+.card{background:#121a33;border:1px solid #24335c;border-radius:18px;padding:20px}.card h3{margin-top:0}
+button{background:#7ee2a8;color:#07130c;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;font-size:15px}
+button.secondary{background:#1c2a4d;color:#eef1ff;border:1px solid #35507a}button:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{width:100%;background:#0b1020;color:#eef1ff;border:1px solid #35507a;border-radius:10px;padding:11px;margin:6px 0 14px;font:inherit}
+label{font-size:13px;color:#bcd7ff;font-weight:700}.mono{font-family:ui-monospace,Menlo,monospace;word-break:break-all;font-size:13px}
+.step{opacity:.45}.step.active{opacity:1;border-color:#7ee2a8}.ok{color:#7ee2a8;font-weight:800}.bad{color:#ff9a9a;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #24335c;padding:10px;text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#1c2a4d;font-size:12px}.warn{background:#2a2110;border-color:#6b5518}
+footer{color:#93a2c7;font-size:14px;margin-top:36px}.score{font-size:42px;font-weight:900;color:#7ee2a8}
+@media(max-width:640px){table{font-size:12px}td,th{padding:7px}}
+</style></head><body><div class="wrap">
+<header class="hero"><span class="badge">Gno.land Gnome Tavern · Onyx testnet · by George Terlumun, Nigeria</span>
+<h1>Prove the bug was yours.<br><span>Without publishing it.</span></h1>
+<p class="sub">ReproProof seals a bug report as a SHA-256 hash on a Gno realm. Priority is the block height. Other testers reproduce it. The owner triages in public. Then you reveal, and one changed word fails.</p>
+<p><a href="#demo"><button>Try the 60 second demo</button></a> <a href="https://github.com/gagbe88/reproproof"><button class="secondary">GitHub repo</button></a> <a href="https://dorahacks.io/build/54319"><button class="secondary">DoraHacks BUIDL</button></a></p></header>
+
+<section class="grid">
+<div class="card"><h3>1 · Commit sealed</h3><p>Only the hash and a component fingerprint go on chain. The bug stays private before a fix.</p></div>
+<div class="card"><h3>2 · Duplicates linked</h3><p>A later report on the same component links to the first at commit time. No wasted triage.</p></div>
+<div class="card"><h3>3 · Reproduced honestly</h3><p>Independent testers attest with device or build. No self attestation, no double attestation, could-not-reproduce is kept.</p></div>
+<div class="card"><h3>4 · Reveal or fail</h3><p>The realm rehashes your exact words. Tamper one word and the reveal is refused.</p></div>
+</section>
+
+<section class="card warn"><h3>Honest status, read this first</h3>
+<p><strong>On chain, verified:</strong> package deployed to Onyx <span class="mono">gno.land/r/g18ydjcvppa0ntlmwkkvn4wsteh6y5qeut0c54ng/reproproof</span> at height <strong>1,800,915</strong>, deploy tx <span class="mono">K/c53d+plnIn5QfxbpcR0vPihP19IvpCjM5s/auIwDE=</span>.</p>
+<p><strong>Pending:</strong> GPAS package enablement. Until the realm renders and seeding is verified, we do not claim a live seeded ledger. The demo below is a faithful browser simulation of the realm rules, using real SHA-256 in your browser, no wallet needed. Four realm tests pass, including tampered reveal must fail.</p></section>
+
+<h2 id="demo">Judge demo, no wallet, 60 seconds</h2>
+<section class="grid">
+<div class="card step active" id="s1"><h3>Step 1 · Seal your report</h3>
+<label>Salt, keep secret until reveal</label><input id="salt" value="george-demo-salt">
+<label>Title</label><input id="title" value="Send retry duplicates payment">
+<label>Summary</label><textarea id="summary" rows="3">On Android 14, tapping retry after a timeout sends the payment twice.</textarea>
+<label>Component fingerprint</label><input id="comp" value="wallet/send/retry">
+<label>Claimed severity</label><select id="sev"><option>high</option><option>critical</option><option>medium</option><option>minor</option></select>
+<button onclick="commit()">Commit hash only</button><p class="mono" id="hashOut"></p></div>
+
+<div class="card step" id="s2"><h3>Step 2 · Duplicate arrives</h3><p>Another tester files the same component an hour later.</p>
+<button id="dupBtn" disabled onclick="duplicate()">File duplicate</button><p id="dupOut"></p>
+<h3>Step 3 · Independent reproduction</h3><p>Tester Amina, Tecno Spark, Android 14.</p>
+<button id="attBtn" disabled onclick="attest()">Attest reproduced</button><p id="attOut"></p></div>
+
+<div class="card step" id="s3"><h3>Step 4 · Owner triage</h3><p>Only the program owner can do this. Claimed and final severity both stay public.</p>
+<button id="triBtn" disabled onclick="triage()">Accept, final severity high</button><p id="triOut"></p>
+<h3>Step 5 · Reveal</h3><p>Try changing one word first. Watch it fail. Then reveal exact.</p>
+<button class="secondary" id="tamBtn" disabled onclick="reveal(true)">Reveal with one word changed</button>
+<p id="tamOut"></p><button id="revBtn" disabled onclick="reveal(false)">Reveal exact report</button><p id="revOut"></p></div>
+</section>
+
+<section class="grid"><div class="card"><h3>Ledger</h3><table><thead><tr><th>#</th><th>Report</th><th>Status</th></tr></thead><tbody id="ledger"><tr><td colspan="3">Nothing committed yet. Start at Step 1.</td></tr></tbody></table></div>
+<div class="card"><h3>Tester reputation, recomputed</h3><div class="score" id="score">0</div><p id="scoreWhy">Confirmed reports earn severity points. Duplicates earn half. Honest reproduction earns credit. Rejected reports cost points, so spraying guesses loses. No token, no admin score edit.</p></div></section>
+
+<section class="card"><h3>Verify in 60 seconds</h3><ol>
+<li>Run the demo above, tamper the reveal, see it refused.</li>
+<li>Open the <a href="https://github.com/gagbe88/reproproof">repo</a>, read <span class="mono">r/reproproof/reproproof.gno</span>, the realm is the product.</li>
+<li>Check tests: <span class="mono">cd r/reproproof &amp;&amp; gno test -v .</span> Four tests pass.</li>
+<li>Realm: <a href="https://onyx.testnets.gno.land/r/g18ydjcvppa0ntlmwkkvn4wsteh6y5qeut0c54ng/reproproof">Onyx package page</a>, renders once GPAS enables it.</li></ol></section>
+
+<section class="grid"><div class="card"><h3>Month 3 retention</h3><p>Program scope pages, severity tables, exportable tester passports, first real testing program pilot.</p></div>
+<div class="card"><h3>Month 6 retention</h3><p>One step CLI that hashes and commits, duplicate fingerprint tuning with real programs, mainnet realm kept live.</p></div>
+<div class="card"><h3>Why George</h3><p>Android tester in Nigeria who loses credit in exactly this gap. Built from lived work, not a theme guess.</p></div></section>
+<footer>MIT · George Terlumun, gagbe88 · Demo data is simulated in browser and labelled as such. On chain deployment facts above are verified, seeded live ledger is not claimed until GPAS enablement and qrender verification.</footer>
+</div>
+<script>
+let committedHash='',score=0;
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function ledger(rows){document.getElementById('ledger').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill">${r[2]}</span></td></tr>`).join('')}
+let rows=[];
+async function commit(){const v=[salt.value,title.value,summary.value].join('|');committedHash=await sha(v);
+hashOut.innerHTML='SHA-256 commitment<br>'+committedHash+'<br>Component '+comp.value+' · severity '+sev.value+' · sealed, summary not published';
+rows=[[1,'gagbe88 · '+comp.value,'sealed · priority first']];ledger(rows);
+s2.classList.add('active');dupBtn.disabled=false;attBtn.disabled=false}
+function duplicate(){rows.push([2,'later tester · '+comp.value,'duplicate linked to #1']);ledger(rows);dupOut.innerHTML='<span class="ok">Linked to #1 at commit time.</span> Priority is evidence, not argument.';dupBtn.disabled=true}
+function attest(){attOut.innerHTML='<span class="ok">Reproduced</span> on Tecno Spark, Android 14. Self and double attestation are refused by the realm.';s3.classList.add('active');triBtn.disabled=false;attBtn.disabled=true}
+function triage(){triOut.innerHTML='<span class="ok">Accepted.</span> Claimed high, final high, both public.';rows[0][2]='accepted · high';ledger(rows);tamBtn.disabled=false;revBtn.disabled=false;triBtn.disabled=true}
+async function reveal(tamper){const s=tamper?summary.value.replace('twice','once'):summary.value;const h=await sha([salt.value,title.value,s].join('|'));
+if(h!==committedHash){tamOut.innerHTML='<span class="bad">Reveal refused.</span> Hash mismatch, one changed word fails.';return}
+revOut.innerHTML='<span class="ok">Reveal verified.</span> Exact words match the sealed commitment.';rows[0][2]='revealed · verified';rows[1][2]='duplicate · half credit';ledger(rows);
+score=18;document.getElementById('score').textContent=score;scoreWhy.textContent='gagbe88: confirmed high severity report plus honest ledger history. Duplicate earns half, reproduction earns credit, rejected would cost points.'}
+</script></body></html>
