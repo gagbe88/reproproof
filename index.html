@@ -15,7 +15,7 @@ label{font-size:13px;color:#bcd7ff;font-weight:700}.mono{font-family:ui-monospac
 .step{opacity:.45}.step.active{opacity:1;border-color:#7ee2a8}.ok{color:#7ee2a8;font-weight:800}.bad{color:#ff9a9a;font-weight:800}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #24335c;padding:10px;text-align:left;vertical-align:top}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;background:#1c2a4d;font-size:12px}.warn{background:#2a2110;border-color:#6b5518}
-footer{color:#93a2c7;font-size:14px;margin-top:36px}.score{font-size:42px;font-weight:900;color:#7ee2a8}
+footer{color:#93a2c7;font-size:14px;margin-top:36px}.score{font-size:42px;font-weight:900;color:#7ee2a8}.code{font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:.08em;color:#7ee2a8}.checklist{list-style:none;padding:0}.checklist li{margin:7px 0;color:#93a2c7}.checklist li.done{color:#eef1ff}.checklist li.done:before{content:'✓ ';color:#7ee2a8;font-weight:900}.checklist li:before{content:'○ '}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:640px){table{font-size:12px}td,th{padding:7px}}
 </style></head><body><div class="wrap">
 <header class="hero"><span class="badge">Gno.land Gnome Tavern · Onyx testnet · by George Terlumun, Nigeria</span>
@@ -59,6 +59,17 @@ footer{color:#93a2c7;font-size:14px;margin-top:36px}.score{font-size:42px;font-w
 <section class="grid"><div class="card"><h3>Ledger</h3><table><thead><tr><th>#</th><th>Report</th><th>Status</th></tr></thead><tbody id="ledger"><tr><td colspan="3">Nothing committed yet. Start at Step 1.</td></tr></tbody></table></div>
 <div class="card"><h3>Tester reputation, recomputed</h3><div class="score" id="score">0</div><p id="scoreWhy">Confirmed reports earn severity points. Duplicates earn half. Honest reproduction earns credit. Rejected reports cost points, so spraying guesses loses. No token, no admin score edit.</p></div></section>
 
+<section class="card" id="testerTracker"><h3>Tester completion, privacy friendly</h3>
+<p>Finish every demo step and this page creates a random completion code in your browser. No wallet, no account, no personal data, and nothing is sent anywhere unless you choose to share the code in feedback.</p>
+<ul class="checklist" id="stepChecklist">
+<li data-step="sealed">Sealed report</li><li data-step="duplicate">Duplicate linked</li><li data-step="attested">Independent reproduction</li><li data-step="triaged">Owner triage</li><li data-step="tamperRefused">Tampered reveal refused</li><li data-step="revealed">Exact reveal verified</li></ul>
+<p id="completionStatus">Complete all six steps to unlock your tester code.</p>
+<p class="code mono" id="completionCode" hidden></p>
+<div class="actions"><button class="secondary" id="copyCodeBtn" disabled onclick="copyCompletionCode()">Copy completion code</button>
+<a id="feedbackLink" href="#" target="_blank" rel="noopener" aria-disabled="true"><button id="feedbackBtn" disabled>Send tester feedback on GitHub</button></a></div>
+<p id="copyStatus"></p>
+<p><strong>How counting works:</strong> George counts distinct completion codes shared in GitHub feedback issues or public replies. Page views are not testers, and no tester number is shown until real codes arrive.</p></section>
+
 <section class="card"><h3>Verify in 60 seconds</h3><ol>
 <li>Run the demo above, tamper the reveal, see it refused.</li>
 <li>Open the <a href="https://github.com/gagbe88/reproproof">repo</a>, read <span class="mono">r/reproproof/reproproof.gno</span>, the realm is the product.</li>
@@ -68,22 +79,40 @@ footer{color:#93a2c7;font-size:14px;margin-top:36px}.score{font-size:42px;font-w
 <section class="grid"><div class="card"><h3>Month 3 retention</h3><p>Program scope pages, severity tables, exportable tester passports, first real testing program pilot.</p></div>
 <div class="card"><h3>Month 6 retention</h3><p>One step CLI that hashes and commits, duplicate fingerprint tuning with real programs, mainnet realm kept live.</p></div>
 <div class="card"><h3>Why George</h3><p>Android tester in Nigeria who loses credit in exactly this gap. Built from lived work, not a theme guess.</p></div></section>
-<footer>MIT · George Terlumun, gagbe88 · Demo data is simulated in browser and labelled as such. On chain deployment facts above are verified, seeded live ledger is not claimed until GPAS enablement and qrender verification.</footer>
+<footer>MIT · George Terlumun, gagbe88 · Demo data is simulated in browser and labelled as such. Tester tracking is local only until you share a completion code. Analytics are disabled. On chain deployment facts above are verified, seeded live ledger is not claimed until GPAS enablement and qrender verification.</footer>
 </div>
 <script>
-let committedHash='',score=0;
+let committedHash='',score=0,completionCode='';
+const stepsDone={sealed:false,duplicate:false,attested:false,triaged:false,tamperRefused:false,revealed:false};
+const stepLabels={sealed:'Sealed report',duplicate:'Duplicate linked',attested:'Independent reproduction',triaged:'Owner triage',tamperRefused:'Tampered reveal refused',revealed:'Exact reveal verified'};
+// Optional GoatCounter placeholder: disabled. George must create his own account first,
+// then replace the empty code below and uncomment the loader in TESTER-TRACKING.md.
+// No analytics script is loaded while this is empty.
+const GOATCOUNTER_CODE='';
+function markStep(name){stepsDone[name]=true;const li=document.querySelector('[data-step="'+name+'"]');if(li)li.classList.add('done');maybeComplete()}
+function makeCompletionCode(){const bytes=new Uint8Array(4);crypto.getRandomValues(bytes);const hex=[...bytes].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();return 'RP-'+hex.slice(0,4)+'-'+hex.slice(4)}
+function feedbackUrl(){const done=Object.keys(stepsDone).filter(k=>stepsDone[k]).map(k=>'- [x] '+stepLabels[k]).join('\n');
+const body='Completion code: '+completionCode+'\n\nSteps completed:\n'+done+'\n\nWhat felt off?\n\n\nWhat worked?\n\n\nDevice/browser (optional):\n';
+return 'https://github.com/gagbe88/reproproof/issues/new?template=tester-feedback.md&title='+encodeURIComponent('[Tester feedback] '+completionCode)+'&body='+encodeURIComponent(body)}
+function maybeComplete(){if(!Object.values(stepsDone).every(Boolean))return;
+if(!completionCode)completionCode=makeCompletionCode();
+completionStatus.innerHTML='<span class="ok">Full lifecycle complete.</span> Share this code with your feedback so George can count one real tester, once.';
+completionCodeEl=document.getElementById('completionCode');completionCodeEl.textContent=completionCode;completionCodeEl.hidden=false;
+copyCodeBtn.disabled=false;feedbackBtn.disabled=false;feedbackLink.href=feedbackUrl();feedbackLink.setAttribute('aria-disabled','false')}
+async function copyCompletionCode(){if(!completionCode)return;try{await navigator.clipboard.writeText(completionCode);copyStatus.textContent='Copied '+completionCode}catch(e){copyStatus.textContent='Copy this code: '+completionCode}}
+
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function ledger(rows){document.getElementById('ledger').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="pill">${r[2]}</span></td></tr>`).join('')}
 let rows=[];
 async function commit(){const v=[salt.value,title.value,summary.value].join('|');committedHash=await sha(v);
 hashOut.innerHTML='SHA-256 commitment<br>'+committedHash+'<br>Component '+comp.value+' · severity '+sev.value+' · sealed, summary not published';
 rows=[[1,'gagbe88 · '+comp.value,'sealed · priority first']];ledger(rows);
-s2.classList.add('active');dupBtn.disabled=false;attBtn.disabled=false}
-function duplicate(){rows.push([2,'later tester · '+comp.value,'duplicate linked to #1']);ledger(rows);dupOut.innerHTML='<span class="ok">Linked to #1 at commit time.</span> Priority is evidence, not argument.';dupBtn.disabled=true}
-function attest(){attOut.innerHTML='<span class="ok">Reproduced</span> on Tecno Spark, Android 14. Self and double attestation are refused by the realm.';s3.classList.add('active');triBtn.disabled=false;attBtn.disabled=true}
-function triage(){triOut.innerHTML='<span class="ok">Accepted.</span> Claimed high, final high, both public.';rows[0][2]='accepted · high';ledger(rows);tamBtn.disabled=false;revBtn.disabled=false;triBtn.disabled=true}
+s2.classList.add('active');dupBtn.disabled=false;attBtn.disabled=false;markStep('sealed')}
+function duplicate(){rows.push([2,'later tester · '+comp.value,'duplicate linked to #1']);ledger(rows);dupOut.innerHTML='<span class="ok">Linked to #1 at commit time.</span> Priority is evidence, not argument.';dupBtn.disabled=true;markStep('duplicate')}
+function attest(){attOut.innerHTML='<span class="ok">Reproduced</span> on Tecno Spark, Android 14. Self and double attestation are refused by the realm.';s3.classList.add('active');triBtn.disabled=false;attBtn.disabled=true;markStep('attested')}
+function triage(){triOut.innerHTML='<span class="ok">Accepted.</span> Claimed high, final high, both public.';rows[0][2]='accepted · high';ledger(rows);tamBtn.disabled=false;revBtn.disabled=false;triBtn.disabled=true;markStep('triaged')}
 async function reveal(tamper){const s=tamper?summary.value.replace('twice','once'):summary.value;const h=await sha([salt.value,title.value,s].join('|'));
-if(h!==committedHash){tamOut.innerHTML='<span class="bad">Reveal refused.</span> Hash mismatch, one changed word fails.';return}
-revOut.innerHTML='<span class="ok">Reveal verified.</span> Exact words match the sealed commitment.';rows[0][2]='revealed · verified';rows[1][2]='duplicate · half credit';ledger(rows);
-score=18;document.getElementById('score').textContent=score;scoreWhy.textContent='gagbe88: confirmed high severity report plus honest ledger history. Duplicate earns half, reproduction earns credit, rejected would cost points.'}
+if(h!==committedHash){tamOut.innerHTML='<span class="bad">Reveal refused.</span> Hash mismatch, one changed word fails.';markStep('tamperRefused');return}
+revOut.innerHTML='<span class="ok">Reveal verified.</span> Exact words match the sealed commitment.';rows[0][2]='revealed · verified';if(rows[1])rows[1][2]='duplicate · half credit';ledger(rows);
+score=18;document.getElementById('score').textContent=score;scoreWhy.textContent='gagbe88: confirmed high severity report plus honest ledger history. Duplicate earns half, reproduction earns credit, rejected would cost points.';markStep('revealed')}
 </script></body></html>

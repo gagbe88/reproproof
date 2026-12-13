@@ -90,3 +90,7 @@ Four tests passing on gno v1.8.1: full sealed to fixed to revealed lifecycle inc
 A fingerprint is a component name, so two different bugs in one component link as possible duplicates. Deliberate, it flags for a human instead of pretending a string can judge bugs. The realm proves priority and records reproduction. It does not pay anyone, and a program owner can still triage badly, but now they do it in public.
 
 MIT. George Terlumun, gagbe88, Nigeria.
+
+## Tester completion tracking
+
+Finish all six demo steps and the page generates a random completion code locally. No wallet or personal data. Share the code through the prefilled GitHub feedback issue or a public reply so testers can be counted honestly by distinct codes. Page views are not counted as testers. See `TESTER-TRACKING.md`.
